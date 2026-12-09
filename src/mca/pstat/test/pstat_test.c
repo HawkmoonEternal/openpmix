@@ -652,6 +652,27 @@ static void update(int sd, short args, void *cbdata)
         if (PMIX_SUCCESS != rc) {
             goto error;
         }
+
+        /* the requestor is one of our own peers (or us), so the sample has
+         * nothing to gain from the host, which would otherwise broadcast
+         * every one of them - and a sample that missed its requestor is
+         * stale by the next one, so it is not worth a slot in the cache */
+        PMIX_INFO_LIST_ADD(rc, answer, PMIX_EVENT_STAYS_LOCAL, NULL, PMIX_BOOL);
+        if (PMIX_SUCCESS != rc) {
+            goto error;
+        }
+        PMIX_INFO_LIST_ADD(rc, answer, PMIX_EVENT_DO_NOT_CACHE, NULL, PMIX_BOOL);
+        if (PMIX_SUCCESS != rc) {
+            goto error;
+        }
+
+        /* say which monitor this sample is for: a requestor may run several */
+        if (NULL != op->id) {
+            PMIX_INFO_LIST_ADD(rc, answer, PMIX_MONITOR_ID, op->id, PMIX_STRING);
+            if (PMIX_SUCCESS != rc) {
+                goto error;
+            }
+        }
     }
 
     // check for pstat request
