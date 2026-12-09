@@ -250,7 +250,12 @@ whether ``op->cb`` is set:
   ``update()`` runs with ``op->cb == NULL``: it builds a fresh result,
   and instead of returning it, delivers it asynchronously with
   ``PMIx_Notify_event(op->eventcode, ...)`` targeted at the requestor,
-  then re-arms the timer.
+  then re-arms the timer. Each sample carries the monitor's
+  ``PMIX_MONITOR_ID`` (when one was given), so a requestor running several
+  monitors can tell their samples apart, and is marked
+  ``PMIX_EVENT_STAYS_LOCAL`` and ``PMIX_EVENT_DO_NOT_CACHE``: the requestor
+  is always one of the server's own peers, so the host has no part in
+  delivering it, and a sample that found no handler is stale by the next.
 
 Which processes are sampled, and for whom
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

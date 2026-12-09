@@ -1129,6 +1129,31 @@ static void update(int sd, short args, void *cbdata)
         if (PMIX_SUCCESS != rc) {
             goto error;
         }
+
+        /* a sample that missed its requestor is stale by the next one, so
+         * it is not worth a slot in the cache */
+        PMIX_INFO_LIST_ADD(rc, answer, PMIX_EVENT_DO_NOT_CACHE, NULL, PMIX_BOOL);
+        if (PMIX_SUCCESS != rc) {
+            goto error;
+        }
+        /* nor has the host anything to add when the requestor is us or one
+         * of our own clients - it would only broadcast every sample. A
+         * requestor elsewhere, for which the host relayed the request
+         * (PMIX_MONITOR_PROXY), is reached only through the host */
+        if (pmix_pstat_base_requestor_is_local(&op->requestor)) {
+            PMIX_INFO_LIST_ADD(rc, answer, PMIX_EVENT_STAYS_LOCAL, NULL, PMIX_BOOL);
+            if (PMIX_SUCCESS != rc) {
+                goto error;
+            }
+        }
+
+        /* say which monitor this sample is for: a requestor may run several */
+        if (NULL != op->id) {
+            PMIX_INFO_LIST_ADD(rc, answer, PMIX_MONITOR_ID, op->id, PMIX_STRING);
+            if (PMIX_SUCCESS != rc) {
+                goto error;
+            }
+        }
     }
 
     // check for pstat request

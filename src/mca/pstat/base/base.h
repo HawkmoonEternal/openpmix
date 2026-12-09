@@ -79,6 +79,10 @@ PMIX_EXPORT void pmix_pstat_base_peer_lost(struct pmix_peer_t *peer);
  * progress thread, which is where ops are added and removed. */
 PMIX_EXPORT pmix_status_t pmix_pstat_base_may_add(const pmix_proc_t *requestor);
 
+/* Is the requestor of a monitor this process or, in a server, one of its
+ * own clients? Its samples then need not go through the host. */
+PMIX_EXPORT bool pmix_pstat_base_requestor_is_local(const pmix_proc_t *requestor);
+
 typedef struct {
     bool cmdline;
     bool pctcpu;

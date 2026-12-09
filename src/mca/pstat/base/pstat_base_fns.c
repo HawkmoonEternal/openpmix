@@ -707,6 +707,18 @@ pmix_status_t pmix_pstat_base_targets(const pmix_proc_t *requestor,
     return PMIX_SUCCESS;
 }
 
+bool pmix_pstat_base_requestor_is_local(const pmix_proc_t *requestor)
+{
+    if (0 == strncmp(requestor->nspace, pmix_globals.myid.nspace, PMIX_MAX_NSLEN) &&
+        requestor->rank == pmix_globals.myid.rank) {
+        return true;
+    }
+    if (!PMIX_PEER_IS_SERVER(pmix_globals.mypeer)) {
+        return false;
+    }
+    return NULL != pmix_get_peer_object(requestor);
+}
+
 pmix_status_t pmix_pstat_base_may_add(const pmix_proc_t *requestor)
 {
     pmix_pstat_op_t *op;
