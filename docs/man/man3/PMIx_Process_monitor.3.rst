@@ -156,6 +156,11 @@ The ``monitor`` argument may carry any of the following actions:
   ``PMIX_MONITOR_DISK_RESOURCE_USAGE`` / ``PMIX_MONITOR_NET_RESOURCE_USAGE``
   (pmix_data_array_t*) |mdash| report usage of the resources specified in the
   provided array for processes, nodes, disks, or network interfaces respectively.
+* ``PMIX_MONITOR_PSET`` (bool) |mdash| register to receive metrics of the members of
+  a process set, or of a list of processes, averaged over the members, as
+  periodic ``PMIX_MONITOR_RESUSAGE_UPDATE`` events (see `PROCESS SET MONITORS`_).
+* ``PMIX_SEND_PSET_MONITOR`` (bool) |mdash| provide metrics of the caller, given as
+  directives, to the ``PMIX_MONITOR_PSET`` monitors it is a member of.
 * ``PMIX_MONITOR_CANCEL`` (char*) |mdash| cancel a previously requested monitoring
   action, identified by the string supplied via ``PMIX_MONITOR_ID`` (``NULL``
   cancels all).
@@ -203,6 +208,11 @@ Action-specific directives (placed in the ``directives`` array) include:
   identifiers to be monitored.
 * ``PMIX_MONITOR_TARGET_NETS`` (pmix_data_array_t*) |mdash| array of network
   identifiers to be monitored.
+
+* ``PMIX_PSET_NAME`` (char*) |mdash| name of the process set a
+  ``PMIX_MONITOR_PSET`` request monitors. A request names either a process set
+  or, with ``PMIX_MONITOR_TARGET_PROCS``, a list of processes; it reports every
+  ``PMIX_MONITOR_RESOURCE_RATE`` seconds, which it requires.
 
 General directives that may accompany any action include:
 
@@ -252,6 +262,26 @@ by that process's PMIx server.
   limit fails with ``PMIX_ERR_OUT_OF_RESOURCE``. A monitor stops counting
   against the limit when it is cancelled, when a file monitor raises its alert,
   or when the process disconnects.
+
+
+PROCESS SET MONITORS
+--------------------
+
+A ``PMIX_MONITOR_PSET`` request, a ``PMIX_SEND_PSET_MONITOR`` request, and every
+``PMIX_MONITOR_CANCEL`` not restricted by ``PMIX_MONITOR_LOCAL_ONLY`` are passed
+to the host environment's ``monitor`` function, as only the host knows where the
+members of a process set run; a cancel is first applied to the server's own
+monitors.
+
+The metrics are requested as directives whose keys name them, e.g.
+``PMIX_PROC_RSS`` or ``PMIX_PROC_PERCENT_CPU``; which metrics a host measures
+itself, and which it takes from what the members provide with
+``PMIX_SEND_PSET_MONITOR``, is up to the host. Each ``PMIX_MONITOR_RESUSAGE_UPDATE``
+event carries the ``PMIX_MONITOR_ID`` of the request, if any, the
+``PMIX_PSET_NAME`` if it named one, and the requested metrics; a
+requestor running several monitors tells them apart by the id. As
+for any monitor of processes, the caller must be permitted to access the job
+of each member.
 
 
 WHICH PROCESSES ARE MONITORED

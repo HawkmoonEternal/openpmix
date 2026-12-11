@@ -304,6 +304,65 @@ void pmix_monitor_processing(int sd, short args, void *cbdata)
         // not a liveness monitor - fall through to the pstat path
     }
 
+    // PSet monitors (PMIX_MONITOR_PSET), and the metrics processes
+    // provide for them (PMIX_SEND_PSET_MONITOR), are run by the host, as
+    // only it knows where the members of a PSet are. A cancel may name one
+    // of them, so the host is also given every cancel that is not confined
+    // to this server - after our own monitors have had it, whose answer
+    // stands if the host does not support monitors.
+    if (NULL != pmix_host_server.monitor &&
+        (PMIx_Check_key(cb->info->key, PMIX_MONITOR_PSET) ||
+         PMIx_Check_key(cb->info->key, PMIX_SEND_PSET_MONITOR) ||
+         PMIx_Check_key(cb->info->key, PMIX_MONITOR_CANCEL))) {
+        for (n=0; n < cb->ndirs; n++) {
+            if (PMIx_Check_key(cb->directives[n].key, PMIX_MONITOR_LOCAL_ONLY)) {
+                break;
+            }
+        }
+        if (n == cb->ndirs) {
+            pmix_status_t lrc = PMIX_ERR_NOT_SUPPORTED;
+            bool cancel = PMIx_Check_key(cb->info->key, PMIX_MONITOR_CANCEL);
+
+            if (cancel) {
+                if (PMIX_STRING != cb->info->value.type) {
+                    cb->status = PMIX_ERR_BAD_PARAM;
+                    goto psetfail;
+                }
+                lrc = pmix_pstat.query(cb->proc, cb->info, error,
+                                       cb->directives, cb->ndirs,
+                                       &results, &sz);
+                if (NULL != results) {
+                    PMIX_INFO_FREE(results, sz);
+                    results = NULL;
+                }
+                if (PMIX_SUCCESS != lrc && PMIX_ERR_NOT_SUPPORTED != lrc) {
+                    cb->status = lrc;
+                    goto psetfail;
+                }
+            }
+            cb->status = pmix_host_server.monitor(cb->proc, cb->info, error,
+                                                  cb->directives, cb->ndirs, hostcb,
+                                                  cb);
+            if (PMIX_SUCCESS == cb->status) {
+                return;
+            }
+            if (cancel && PMIX_ERR_NOT_SUPPORTED == cb->status) {
+                cb->status = lrc;
+            }
+        psetfail:
+            if (NULL != cb->proc) {
+                PMIX_PROC_FREE(cb->proc, 1);
+            }
+            if (cb->infocopy) {
+                PMIX_INFO_FREE(cb->info, cb->ninfo);
+                cb->info = NULL;
+                cb->ninfo = 0;
+                cb->infocopy = false;
+            }
+            goto complete;
+        }
+    }
+
     // see if the requested targets involve our node, or processes on
     // our local node
     for (n=0; n < cb->ndirs; n++) {
