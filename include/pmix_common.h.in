@@ -1355,6 +1355,15 @@ typedef uint32_t pmix_rank_t;
                                                                     //            generating the event
 #define PMIX_MONITOR_HEARTBEAT_MISSED       "pmix.monitor.bmiss"    // (uint32_t) number of heartbeats missed in a row when the
                                                                     //            heartbeat monitor's alert was raised
+#define PMIX_MONITOR_PSET                   "pmix.monitor.mpset"    // (bool) register to receive metrics of the members of a process set
+                                                                    //        (PMIX_PSET_NAME) or of a list of processes
+                                                                    //        (PMIX_MONITOR_TARGET_PROCS), averaged over the members, every
+                                                                    //        PMIX_MONITOR_RESOURCE_RATE seconds as a PMIX_MONITOR_RESUSAGE_UPDATE
+                                                                    //        event carrying the request's PMIX_MONITOR_ID. The metrics are
+                                                                    //        given as directives whose keys name them. The request is
+                                                                    //        passed to the host, which knows where the members are.
+#define PMIX_SEND_PSET_MONITOR              "pmix.monitor.spset"    // (bool) provide metrics of the caller, given as directives, for the
+                                                                    //        PMIX_MONITOR_PSET monitors it is a member of
 #define PMIX_MONITOR_FILE                   "pmix.monitor.fmon"     // (char*) register to monitor file for signs of life
 #define PMIX_MONITOR_FILE_SIZE              "pmix.monitor.fsize"    // (bool) monitor size of given file is growing to determine app is running
 #define PMIX_MONITOR_FILE_ACCESS            "pmix.monitor.faccess"  // (char*) monitor time since last access of given file to determine app is running

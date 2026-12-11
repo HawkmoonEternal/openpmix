@@ -354,6 +354,12 @@
  * Without it, the library reads its own definition's size */
 #define PMIX_CAP_SERVER_MODULE_SIZE 61
 
+/* Process set monitors: PMIX_MONITOR_PSET and PMIX_SEND_PSET_MONITOR
+ * requests, and every PMIX_MONITOR_CANCEL not restricted by
+ * PMIX_MONITOR_LOCAL_ONLY, are passed to the host's monitor function;
+ * periodic resource-usage samples carry their request's PMIX_MONITOR_ID */
+#define PMIX_CAP_PSET_MONITOR 62
+
 /* Defined when PMIx was configured with --enable-legacy-clients (or
  * --enable-legacy-peers): a server can take clients and tools of
  * releases before v7.0, which it then does only when
